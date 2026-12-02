@@ -297,81 +297,92 @@ Security was considered throughout the application.
 
 ### Authentication
 
-```text
-Password
-   │
-   ▼
-bcryptjs
-   │
-   ▼
-Hashed Password
-   │
-   ▼
-MongoDB
-```
+- User registration
+- User login with JWT
+- Password hashing using bcryptjs
+- Cookie-based authentication
+- Bearer token authentication
+- Protected routes
+- System-user authorization
+- Logout API
+- Token blacklist after logout
+- Automatic blacklist cleanup with MongoDB TTL
 
-### JWT Authentication
+### Account Management
 
-```text
-Login
-  │
-  ▼
-JWT Generated
-  │
-  ▼
-Cookie / Authorization Header
-  │
-  ▼
-Auth Middleware
-  │
-  ▼
-Protected Route
-```
+- Create a new account
+- Get all accounts of the logged-in user
+- Get account balance
+- Account status management
+- Active, frozen, and closed account states
+- INR currency support
 
-### Logout
+### Transactions
 
-```text
-Logout
-  │
-  ▼
-JWT Added To Blacklist
-  │
-  ▼
-MongoDB TTL
-  │
-  ▼
-Automatic Cleanup
-```
+- Normal account-to-account transfers
+- System-user initial funds
+- Debit and credit ledger entries
+- MongoDB session-based transactions
+- Transaction status tracking
+- Completed, pending, failed, and reversed states
+- Duplicate transaction prevention with idempotency keys
+- Protection against concurrent duplicate requests
+- Sender account ownership validation
+- Active account validation
+- Positive amount validation
 
----
+### Email Notifications
 
-# 🧠 Important Backend Concepts Implemented
+- Registration email
+- Successful transaction email to the sender
+- Successful transaction email to the receiver
+- Initial funds email to the destination account owner
+- Failed transaction email service support
+- Gmail OAuth2 email integration using Nodemailer
 
-This project demonstrates practical backend concepts including:
+### Frontend Dashboard
 
-* REST API design
-* Authentication & authorization
-* JWT
-* Password hashing
-* HTTP cookies
-* Middleware
-* MongoDB transactions
-* Mongoose sessions
-* Atomic database operations
-* Double-entry style ledger design
-* Idempotency
-* Concurrent request protection
-* Database indexing
-* MongoDB TTL indexes
-* Transaction state management
-* Email service integration
-* Environment variables
-* Error handling
-* Role-based authorization
+- Login and registration interface
+- Overview dashboard
+- Account list
+- Account balances
+- Transaction history
+- Send funds screen
+- System-user initial funds screen
+- Admin-only initial funds option
+- Automatic dashboard balance refresh
+- Logout support
+- Responsive layout for desktop and mobile
 
----
+## Tech Stack
 
-# 📂 Folder Structure
+### Backend
+
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- JSON Web Token
+- bcryptjs
+- Nodemailer
+- cookie-parser
+- dotenv
+
+### Frontend
+
+- HTML
+- CSS
+- Vanilla JavaScript
+- Fetch API
+- Responsive CSS layout
+
+### Services
+
+- MongoDB Atlas
+- Gmail OAuth2
+- Nodemon for development
+
+## Folder Structure
 
 ```text
 BACKEND-LEDGER/
@@ -510,5 +521,3 @@ The project focuses on:
 **Ayush Chaurasiya**
 
 Backend / MERN Stack Developer
-
-[GitHub](https://github.com/Ayush-2483) • [LinkedIn](https://www.linkedin.com/in/ayush2483)
