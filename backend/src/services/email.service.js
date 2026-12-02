@@ -1,3 +1,4 @@
+import { BrevoClient } from "@getbrevo/brevo";
 require('dotenv').config();
 const nodemailer = require('nodemailer');
 
