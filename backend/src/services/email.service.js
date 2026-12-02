@@ -1,9 +1,9 @@
-import { BrevoClient } from "@getbrevo/brevo";
-require('dotenv').config();
-const nodemailer = require('nodemailer');
+
+require("dotenv").config();
+const nodemailer = require("nodemailer");
 
 const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST,
+  host: process.env.SMTP_HOST || "smtp-relay.brevo.com",
   port: Number(process.env.SMTP_PORT) || 587,
   secure: false,
   auth: {
@@ -12,20 +12,16 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-// Verify the connection configuration
+// Check SMTP connection
 transporter.verify()
   .then(() => {
-    console.log("Email server is ready to send messages");
+    console.log("SMTP connection successful. Ready to send emails.");
   })
   .catch((error) => {
-    console.error("Email verification failed");
-    console.error("Code:", error.code);
-    console.error("Message:", error.message);
+    console.error("SMTP CONNECTION FAILED:", error.code, error.message);
   });
 
-
-
-// Function to send email
+// Send email
 const sendEmail = async (to, subject, text, html) => {
   try {
     const info = await transporter.sendMail({
@@ -36,46 +32,83 @@ const sendEmail = async (to, subject, text, html) => {
       html,
     });
 
-    console.log("EMAIL SENT");
+    console.log("EMAIL SENT SUCCESSFULLY");
     console.log("Message ID:", info.messageId);
     console.log("Accepted:", info.accepted);
     console.log("Rejected:", info.rejected);
 
     return info;
-
   } catch (error) {
-    console.error("EMAIL SEND ERROR");
-    console.error("Code:", error.code);
+    console.error("EMAIL SEND ERROR:", error.code);
     console.error("Response:", error.response);
     console.error("Message:", error.message);
-
-    throw error; // VERY IMPORTANT
+    throw error;
   }
 };
 
+// Registration email
+async function sendRegistrationEmail(userEmail, name) {
+  const subject = "Welcome to Backend Ledger!";
+  const text = `Hello ${name},
 
-async function sendRegistrationEmail(userEmail, name){
-    const subject='Welcome to Backend Ledger!';
-    const text=`Hello ${name},\n\nThank you for registering with Backend Ledger.We 're excited to have you on board.\n\nBest regards,\nThe Backend Ledger Team`;
-    const html=`<p>Hello ${name},</p><p>Thank you for registering with Backend Ledger. We're excited to have you on board.</p><p>Best regards,<br>The Backend Ledger Team !!</p>`;
-    await sendEmail(userEmail, subject, text, html);
+Thank you for registering with Backend Ledger.
+We're excited to have you on board.
+
+Best regards,
+The Backend Ledger Team`;
+
+  const html = `
+    <p>Hello ${name},</p>
+    <p>Thank you for registering with Backend Ledger.
+    We're excited to have you on board.</p>
+    <p>Best regards,<br>The Backend Ledger Team</p>
+  `;
+
+  return sendEmail(userEmail, subject, text, html);
 }
 
-async function sendTransactionEmail(userEmail, name,amount, toAccount){
-  const subject='Transaction Successful!';
-  const text=`Hello ${name},\n\nYour transaction of $${amount} to account ${toAccount} was successful.\n\nBest regards,\nThe Backend Ledger Team`;
-  const html=`<p>Hello ${name},</p><p>Your transaction of $${amount} to account ${toAccount} was successful.</p><p>Best regards,<br>The Backend Ledger Team !</p>`;
+// Successful transaction email
+async function sendTransactionEmail(userEmail, name, amount, toAccount) {
+  const subject = "Transaction Successful!";
+  const text = `Hello ${name},
 
-  await sendEmail(userEmail, subject, text, html);
+Your transaction of $${amount} to account ${toAccount} was successful.
+
+Best regards,
+The Backend Ledger Team`;
+
+  const html = `
+    <p>Hello ${name},</p>
+    <p>Your transaction of $${amount} to account ${toAccount} was successful.</p>
+    <p>Best regards,<br>The Backend Ledger Team</p>
+  `;
+
+  return sendEmail(userEmail, subject, text, html);
 }
 
-async function sendTransactionFailureEmail(userEmail, name,amount, toAccount,){
-  const subject='Transaction Failed!';
-  const text=`Hello ${name},\n\nYour transaction of $${amount} to account ${toAccount} has failed. Please try again.\n\nBest regards,\nThe Backend Ledger Team`;
-  const html=`<p>Hello ${name},</p><p>Your transaction of $${amount} to account ${toAccount} has failed. Please try again.</p><p>Best regards,<br>The Backend Ledger Team !</p>`;
+// Failed transaction email
+async function sendTransactionFailureEmail(userEmail, name, amount, toAccount) {
+  const subject = "Transaction Failed!";
+  const text = `Hello ${name},
 
-  
-  await sendEmail(userEmail, subject, text, html);
+Your transaction of $${amount} to account ${toAccount} has failed.
+Please try again.
+
+Best regards,
+The Backend Ledger Team`;
+
+  const html = `
+    <p>Hello ${name},</p>
+    <p>Your transaction of $${amount} to account ${toAccount} has failed.
+    Please try again.</p>
+    <p>Best regards,<br>The Backend Ledger Team</p>
+  `;
+
+  return sendEmail(userEmail, subject, text, html);
 }
 
-module.exports = { sendRegistrationEmail, sendTransactionEmail, sendTransactionFailureEmail };
+module.exports = {
+  sendRegistrationEmail,
+  sendTransactionEmail,
+  sendTransactionFailureEmail,
+};
