@@ -32,6 +32,9 @@ async function authMiddleware(req,res,next){
         if (!user) {
             return res.status(401).json({ message: "Unauthorized access, user not found" });
         }
+        if (!user.emailVerified) {
+            return res.status(403).json({ message: "Please verify your email before using your account." });
+        }
         req.token = token;
         req.decodedToken = decoded;
         req.user = user;
@@ -55,6 +58,9 @@ async function systemUserMiddleware(req, res, next) {
             return res.status(403).json({
                 message: "Forbidden access, user is not a system user"
             });
+        }
+        if (!user.emailVerified) {
+            return res.status(403).json({ message: "Please verify your email before using your account." });
         }
         req.token = token;
         req.decodedToken = decoded;

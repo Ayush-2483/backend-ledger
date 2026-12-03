@@ -46,22 +46,14 @@ const sendEmail = async (to, subject, text, html) => {
   }
 };
 
-// Registration email
-async function sendRegistrationEmail(userEmail, name) {
-  const subject = "Welcome to Backend Ledger!";
-  const text = `Hello ${name},
-
-Thank you for registering with Backend Ledger.
-We're excited to have you on board.
-
-Best regards,
-The Backend Ledger Team`;
-
+async function sendVerificationEmail(userEmail, verificationUrl) {
+  const subject = "Verify your Backend Ledger email";
+  const text = `Welcome to Backend Ledger.\n\nVerify your email address by opening this link:\n${verificationUrl}\n\nIf you did not create this account, you can ignore this email.`;
   const html = `
-    <p>Hello ${name},</p>
-    <p>Thank you for registering with Backend Ledger.
-    We're excited to have you on board.</p>
-    <p>Best regards,<br>The Backend Ledger Team</p>
+    <p>Welcome to Backend Ledger.</p>
+    <p>Verify your email address by clicking the link below:</p>
+    <p><a href="${verificationUrl}">Verify email address</a></p>
+    <p>If you did not create this account, you can ignore this email.</p>
   `;
 
   return sendEmail(userEmail, subject, text, html);
@@ -108,7 +100,7 @@ The Backend Ledger Team`;
 }
 
 module.exports = {
-  sendRegistrationEmail,
+  sendVerificationEmail,
   sendTransactionEmail,
   sendTransactionFailureEmail,
 };

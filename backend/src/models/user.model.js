@@ -23,6 +23,18 @@ const userSchema = new mongoose.Schema({
         minlength:[6,"password should contain more than 6 character"],
         select : false
     }, 
+    emailVerified: {
+        type: Boolean,
+        default: false
+    },
+    emailVerificationTokenHash: {
+        type: String,
+        select: false
+    },
+    emailVerificationTokenExpiresAt: {
+        type: Date,
+        select: false
+    },
     systemUser:{
         type : Boolean,
         default : false,
