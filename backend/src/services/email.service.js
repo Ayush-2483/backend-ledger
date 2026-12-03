@@ -1,47 +1,39 @@
 
 require("dotenv").config();
-const nodemailer = require("nodemailer");
-
-const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST || "smtp-relay.brevo.com",
-  port: Number(process.env.SMTP_PORT) || 587,
-  secure: false,
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-  },
-});
-
-// Check SMTP connection
-transporter.verify()
-  .then(() => {
-    console.log("SMTP connection successful. Ready to send emails.");
-  })
-  .catch((error) => {
-    console.error("SMTP CONNECTION FAILED:", error.code, error.message);
-  });
+const { BrevoClient } = require("@getbrevo/brevo");
 
 // Send email
 const sendEmail = async (to, subject, text, html) => {
   try {
-    const info = await transporter.sendMail({
-      from: `"Backend Ledger" <${process.env.EMAIL_FROM}>`,
-      to,
+    if (!process.env.BREVO_API_KEY) {
+      throw new Error("BREVO_API_KEY is not configured");
+    }
+    if (!process.env.EMAIL_FROM) {
+      throw new Error("EMAIL_FROM is not configured");
+    }
+
+    const brevo = new BrevoClient({
+      apiKey: process.env.BREVO_API_KEY,
+      timeoutInSeconds: 20,
+      maxRetries: 1,
+    });
+    const result = await brevo.transactionalEmails.sendTransacEmail({
+      sender: {
+        name: "Backend Ledger",
+        email: process.env.EMAIL_FROM,
+      },
+      to: [{ email: to }],
       subject,
-      text,
-      html,
+      textContent: text,
+      htmlContent: html,
     });
 
     console.log("EMAIL SENT SUCCESSFULLY");
-    console.log("Message ID:", info.messageId);
-    console.log("Accepted:", info.accepted);
-    console.log("Rejected:", info.rejected);
+    console.log("Brevo accepted the email request.");
 
-    return info;
+    return result;
   } catch (error) {
-    console.error("EMAIL SEND ERROR:", error.code);
-    console.error("Response:", error.response);
-    console.error("Message:", error.message);
+    console.error("EMAIL SEND ERROR:", error.message);
     throw error;
   }
 };

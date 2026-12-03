@@ -185,7 +185,7 @@ Normal users cannot access this functionality.
 
 # 📧 Email Notifications
 
-The system integrates **Nodemailer + Brevo SMTP** for email verification and transactional emails.
+The system integrates the **Brevo API over HTTPS** for email verification and transactional emails.
 
 Supported notifications include:
 
@@ -246,7 +246,7 @@ The project also includes a responsive frontend dashboard.
 | Mongoose      | MongoDB ODM               |
 | JWT           | Authentication            |
 | bcryptjs      | Password hashing          |
-| Nodemailer    | Email notifications       |
+| @getbrevo/brevo | Brevo email API client |
 | cookie-parser | Cookie handling           |
 | dotenv        | Environment configuration |
 
@@ -262,7 +262,7 @@ The project also includes a responsive frontend dashboard.
 ## Services
 
 * MongoDB Atlas
-* Brevo SMTP
+* Brevo Email API over HTTPS
 * Nodemon
 
 ---
@@ -343,7 +343,7 @@ Security was considered throughout the application.
 - Successful transaction email to the receiver
 - Initial funds email to the destination account owner
 - Failed transaction email service support
-- Brevo SMTP email integration using Nodemailer
+- Brevo Email API integration over HTTPS
 
 ### Frontend Dashboard
 
@@ -369,7 +369,7 @@ Security was considered throughout the application.
 - Mongoose
 - JSON Web Token
 - bcryptjs
-- Nodemailer
+- @getbrevo/brevo
 - cookie-parser
 - dotenv
 
@@ -384,10 +384,10 @@ Security was considered throughout the application.
 ### Services
 
 - MongoDB Atlas
-- Brevo SMTP
+- Brevo Email API over HTTPS
 - Nodemon for development
 
-Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`, and `APP_URL` in `backend/.env`. Use a Brevo-generated SMTP key and a verified sender address. Set `APP_URL` to the backend's public URL in production so verification links point to the deployed service.
+Configure `BREVO_API_KEY`, `EMAIL_FROM`, and `APP_URL` in `backend/.env`. `BREVO_API_KEY` must be a Brevo API key, not an SMTP key; `EMAIL_FROM` must be a verified sender address. Set `APP_URL` to the backend's public URL in production so verification links point to the deployed service. The API uses HTTPS and avoids outbound SMTP port timeouts on hosting platforms.
 
 ## Folder Structure
 
