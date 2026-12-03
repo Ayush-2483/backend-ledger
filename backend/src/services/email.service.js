@@ -1,6 +1,16 @@
 
 require("dotenv").config();
-const { BrevoClient } = require("@getbrevo/brevo");
+const axios = require("axios");
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[character]);
+}
 
 // Send email
 const sendEmail = async (to, subject, text, html) => {
@@ -12,12 +22,7 @@ const sendEmail = async (to, subject, text, html) => {
       throw new Error("EMAIL_FROM is not configured");
     }
 
-    const brevo = new BrevoClient({
-      apiKey: process.env.BREVO_API_KEY,
-      timeoutInSeconds: 20,
-      maxRetries: 1,
-    });
-    const result = await brevo.transactionalEmails.sendTransacEmail({
+    const response = await axios.post("https://api.brevo.com/v3/smtp/email", {
       sender: {
         name: "Backend Ledger",
         email: process.env.EMAIL_FROM,
@@ -26,14 +31,22 @@ const sendEmail = async (to, subject, text, html) => {
       subject,
       textContent: text,
       htmlContent: html,
+    }, {
+      headers: {
+        "api-key": process.env.BREVO_API_KEY,
+        "Content-Type": "application/json",
+      },
     });
 
     console.log("EMAIL SENT SUCCESSFULLY");
-    console.log("Brevo accepted the email request.");
+    console.log("Message ID:", response.data.messageId);
 
-    return result;
+    return response.data;
   } catch (error) {
-    console.error("EMAIL SEND ERROR:", error.message);
+    console.error(
+      "EMAIL SEND ERROR:",
+      error.response?.data || error.message
+    );
     throw error;
   }
 };
@@ -53,6 +66,8 @@ async function sendVerificationEmail(userEmail, verificationUrl) {
 
 // Successful transaction email
 async function sendTransactionEmail(userEmail, name, amount, toAccount) {
+  const safeName = escapeHtml(name);
+  const safeToAccount = escapeHtml(toAccount);
   const subject = "Transaction Successful!";
   const text = `Hello ${name},
 
@@ -62,8 +77,8 @@ Best regards,
 The Backend Ledger Team`;
 
   const html = `
-    <p>Hello ${name},</p>
-    <p>Your transaction of $${amount} to account ${toAccount} was successful.</p>
+    <p>Hello ${safeName},</p>
+    <p>Your transaction of $${amount} to account ${safeToAccount} was successful.</p>
     <p>Best regards,<br>The Backend Ledger Team</p>
   `;
 
@@ -72,6 +87,8 @@ The Backend Ledger Team`;
 
 // Failed transaction email
 async function sendTransactionFailureEmail(userEmail, name, amount, toAccount) {
+  const safeName = escapeHtml(name);
+  const safeToAccount = escapeHtml(toAccount);
   const subject = "Transaction Failed!";
   const text = `Hello ${name},
 
@@ -82,8 +99,8 @@ Best regards,
 The Backend Ledger Team`;
 
   const html = `
-    <p>Hello ${name},</p>
-    <p>Your transaction of $${amount} to account ${toAccount} has failed.
+    <p>Hello ${safeName},</p>
+    <p>Your transaction of $${amount} to account ${safeToAccount} has failed.
     Please try again.</p>
     <p>Best regards,<br>The Backend Ledger Team</p>
   `;
