@@ -10,12 +10,18 @@ async function request(path, options = {}) {
   if (token) headers.Authorization = `Bearer ${token}`;
   const response = await fetch(`${API}${path}`, { ...options, headers });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.message || data.error || 'Request failed');
+  if (!response.ok) {
+    const error = new Error(data.message || data.error || 'Request failed');
+    error.code = data.code;
+    throw error;
+  }
   return data;
 }
 function message(id, text, success = false) { $(id).textContent = text; $(id).style.color = success ? 'var(--green)' : ''; }
 function authMode(mode) {
   const register = mode === 'register';
+  $('resendVerification').classList.add('hidden');
+  $('authMessage').textContent = '';
   document.querySelectorAll('[data-mode]').forEach((button) => button.classList.toggle('active', button.dataset.mode === mode));
   $('nameWrap').classList.toggle('hidden', !register); $('name').required = register;
   $('authHeading').textContent = register ? 'Create your workspace' : 'Welcome back';
@@ -58,7 +64,45 @@ async function loadHistory() {
 function addActivity(label, amount, status = 'COMPLETED') { state.activity.unshift({ label, amount, status }); $('activity').innerHTML = state.activity.slice(0, 6).map((x) => `<div class="activity-row"><div><strong>${x.label}</strong><small>${x.status} · just now</small></div><span class="balance">${money(x.amount)}</span></div>`).join(''); $('lastAmount').textContent = money(amount); $('lastStatus').textContent = status; }
 
 document.querySelectorAll('[data-mode]').forEach((button) => button.addEventListener('click', () => authMode(button.dataset.mode)));
-$('authForm').addEventListener('submit', async (event) => { event.preventDefault(); const register = !$('nameWrap').classList.contains('hidden'); try { const data = await request(register ? '/auth/register' : '/auth/login', { method: 'POST', body: JSON.stringify({ email: $('email').value, password: $('password').value, ...(register ? { name: $('name').value } : {}) }) }); localStorage.setItem('ledgerToken', data.token); localStorage.setItem('ledgerUser', JSON.stringify(data.user)); showDashboard(data.user); } catch (error) { message('authMessage', error.message); } });
+$('authForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const register = !$('nameWrap').classList.contains('hidden');
+  $('resendVerification').classList.add('hidden');
+  try {
+    const data = await request(register ? '/auth/register' : '/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: $('email').value,
+        password: $('password').value,
+        ...(register ? { name: $('name').value } : {})
+      })
+    });
+    if (register) {
+      message('authMessage', data.message, true);
+      $('resendVerification').classList.remove('hidden');
+      return;
+    }
+    localStorage.setItem('ledgerToken', data.token);
+    localStorage.setItem('ledgerUser', JSON.stringify(data.user));
+    showDashboard(data.user);
+  } catch (error) {
+    message('authMessage', error.message);
+    if (['EMAIL_NOT_VERIFIED', 'EMAIL_ALREADY_REGISTERED', 'VERIFICATION_EMAIL_FAILED'].includes(error.code)) {
+      $('resendVerification').classList.remove('hidden');
+    }
+  }
+});
+$('resendVerification').addEventListener('click', async () => {
+  try {
+    const data = await request('/auth/resend-verification', {
+      method: 'POST',
+      body: JSON.stringify({ email: $('email').value })
+    });
+    message('authMessage', data.message, true);
+  } catch (error) {
+    message('authMessage', error.message);
+  }
+});
 document.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => { document.querySelectorAll('.view').forEach((view) => view.classList.remove('active-view')); $(`${button.dataset.view}`).classList.add('active-view'); document.querySelectorAll('.nav-link').forEach((item) => item.classList.toggle('active', item === button)); $('viewTitle').textContent = button.querySelector('span').textContent; }));
 document.querySelectorAll('[data-go]').forEach((button) => button.addEventListener('click', () => document.querySelector('[data-view="accounts"]').click()));
 $('refresh').addEventListener('click', () => { loadAccounts(); loadHistory(); }); $('historyRefresh').addEventListener('click', loadHistory); $('createAccount').addEventListener('click', async () => { try { await request('/accounts', { method: 'POST', body: '{}' }); await loadAccounts(); message('notice', 'New account created.', true); } catch (error) { message('notice', error.message); } });
