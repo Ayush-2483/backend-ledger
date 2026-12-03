@@ -246,7 +246,7 @@ The project also includes a responsive frontend dashboard.
 | Mongoose      | MongoDB ODM               |
 | JWT           | Authentication            |
 | bcryptjs      | Password hashing          |
-| @getbrevo/brevo | Brevo email API client |
+| Axios         | Brevo email API client |
 | cookie-parser | Cookie handling           |
 | dotenv        | Environment configuration |
 
@@ -369,7 +369,7 @@ Security was considered throughout the application.
 - Mongoose
 - JSON Web Token
 - bcryptjs
-- @getbrevo/brevo
+- Axios
 - cookie-parser
 - dotenv
 
