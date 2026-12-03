@@ -32,6 +32,7 @@ Password: YOUR_DEMO_PASSWORD
 The system supports:
 
 * User registration and authentication
+* Email verification required before login
 * Account creation and balance management
 * Money transfers between accounts
 * System-user initial funds
@@ -184,15 +185,17 @@ Normal users cannot access this functionality.
 
 # 📧 Email Notifications
 
-The system integrates **Nodemailer + Gmail OAuth2** for transactional emails.
+The system integrates **Nodemailer + Brevo SMTP** for email verification and transactional emails.
 
 Supported notifications include:
 
-* Registration email
+* Email verification link on registration
 * Successful transaction email to sender
 * Successful transaction email to receiver
 * Initial funds email
 * Failed transaction email support
+
+Verification links expire after 24 hours. Users can request a replacement link from the login/register form.
 
 ```text
 Transaction
@@ -259,7 +262,7 @@ The project also includes a responsive frontend dashboard.
 ## Services
 
 * MongoDB Atlas
-* Gmail OAuth2
+* Brevo SMTP
 * Nodemon
 
 ---
@@ -298,6 +301,8 @@ Security was considered throughout the application.
 ### Authentication
 
 - User registration
+- Email verification required before login
+- Verification email resend support
 - User login with JWT
 - Password hashing using bcryptjs
 - Cookie-based authentication
@@ -333,12 +338,12 @@ Security was considered throughout the application.
 
 ### Email Notifications
 
-- Registration email
+- Registration email verification link
 - Successful transaction email to the sender
 - Successful transaction email to the receiver
 - Initial funds email to the destination account owner
 - Failed transaction email service support
-- Gmail OAuth2 email integration using Nodemailer
+- Brevo SMTP email integration using Nodemailer
 
 ### Frontend Dashboard
 
@@ -379,8 +384,10 @@ Security was considered throughout the application.
 ### Services
 
 - MongoDB Atlas
-- Gmail OAuth2
+- Brevo SMTP
 - Nodemon for development
+
+Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`, and `APP_URL` in `backend/.env`. Use a Brevo-generated SMTP key and a verified sender address. Set `APP_URL` to the backend's public URL in production so verification links point to the deployed service.
 
 ## Folder Structure
 
